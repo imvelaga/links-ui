@@ -1,0 +1,291 @@
+<div class="dashboard-container">
+  <main class="dashboard-main">
+    <!-- Welcome Section -->
+    <section class="welcome-section" [@slideInUp]>
+      <mat-card class="welcome-card">
+        <div class="welcome-header">
+          <div class="avatar-section">
+            <button mat-fab [@fadeIn]>
+              <mat-icon>person</mat-icon>
+            </button>
+          </div>
+          <h1>Welcome back, {{ userProfile()?.displayName || currentUser()?.username }}!</h1>
+          <p class="subtitle">Manage your links and track your audience engagement</p>
+          <div class="profile-actions">
+            <button mat-button (click)="viewPublicProfile()">
+              <mat-icon>visibility</mat-icon>
+              View Profile
+            </button>
+            <button mat-button color="primary" (click)="openLinkDialog()">
+              <mat-icon>add</mat-icon>
+              Add Link
+            </button>
+            <button mat-button (click)="logout()">
+              <mat-icon>logout</mat-icon>
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <mat-icon>link</mat-icon>
+            <p class="stat-number">{{ userLinks().length || 0 }}</p>
+            <p class="stat-label">Total Links</p>
+          </div>
+          <div class="stat-card">
+            <mat-icon>visibility</mat-icon>
+            <p class="stat-number">{{ getTotalClicks() }}</p>
+            <p class="stat-label">Total Clicks</p>
+          </div>
+          <div class="stat-card">
+            <mat-icon>star</mat-icon>
+            <p class="stat-number">{{ getFeaturedCount() }}</p>
+            <p class="stat-label">Featured Links</p>
+          </div>
+        </div>
+      </mat-card>
+    </section>
+
+    <!-- Search and Filter Section -->
+    <section class="search-section">
+      <mat-card class="search-card">
+        <mat-card-content>
+          <div class="search-header">
+            <h2>Manage Your Links</h2>
+            <div class="search-filters">
+              <mat-form-field appearance="outline">
+                <mat-label>Search your links</mat-label>
+                <input
+                  matInput
+                  placeholder="Type to search..."
+                  [(ngModel)]="searchQuery"
+                  (input)="onSearchChange()"
+                />
+                <mat-icon matSuffix>search</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="filter-field">
+                <mat-label>Platform</mat-label>
+                <mat-select [(ngModel)]="platformFilter" (valueChange)="onFilterChange()">
+                  <mat-option value="">All Platforms</mat-option>
+                  <mat-option value="Instagram">Instagram</mat-option>
+                  <mat-option value="Twitter">Twitter</mat-option>
+                  <mat-option value="YouTube">YouTube</mat-option>
+                  <mat-option value="TikTok">TikTok</mat-option>
+                  <mat-option value="LinkedIn">LinkedIn</mat-option>
+                  <mat-option value="Other">Other</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <!-- Links Grid -->
+    <section class="links-section">
+      <div class="links-grid" *ngIf="!isLoading" [@staggerIn]>
+        <mat-card
+          class="link-card"
+          *ngFor="let link of filteredLinks(); trackBy: trackByLinkId; let i = index"
+          [@slideInUp]="{ delay: i * 100 + 'ms' }"
+          [class.featured]="link.isFeatured"
+          [class.inactive]="!link.isActive"
+        >
+          <mat-card-header>
+            <div class="card-header-content">
+              <mat-card-title>{{ link.title }}</mat-card-title>
+              <mat-card-subtitle *ngIf="link.platform">
+                <mat-chip color="primary">{{ link.platform }}</mat-chip>
+              </mat-card-subtitle>
+            </div>
+            <div class="card-actions">
+              <button
+                mat-icon-button
+                (click)="toggleFeatured(link)"
+                [color]="link.isFeatured ? 'warn' : ''"
+                matTooltip="Toggle Featured"
+              >
+                <mat-icon>{{ link.isFeatured ? 'star' : 'star_border' }}</mat-icon>
+              </button>
+              <button mat-icon-button (click)="editLink(link)" matTooltip="Edit Link">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="warn"
+                (click)="deleteLink(link.id)"
+                matTooltip="Delete Link"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </mat-card-header>
+
+          <mat-card-content>
+            <p class="link-description" *ngIf="link.description">{{ link.description }}</p>
+            <div class="link-url-section">
+              <a [href]="link.url" target="_blank" class="link-url" mat-button color="primary">
+                <mat-icon>open_in_new</mat-icon>
+                Visit Link
+              </a>
+            </div>
+
+            <div class="link-stats">
+              <div class="stat-item">
+                <mat-icon>mouse</mat-icon>
+                <span>{{ link.clickCount }} clicks</span>
+              </div>
+              <div class="stat-item">
+                <mat-icon>{{ link.isActive ? 'visibility' : 'visibility_off' }}</mat-icon>
+                <span>{{ link.isActive ? 'Active' : 'Inactive' }}</span>
+              </div>
+            </div>
+          </mat-card-content>
+
+          <mat-card-actions align="end">
+            <mat-slide-toggle
+              [checked]="link.isActive"
+              (change)="toggleLinkStatus(link)"
+              color="primary"
+            >
+              {{ link.isActive ? 'Active' : 'Inactive' }}
+            </mat-slide-toggle>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="!isLoading && filteredLinks().length === 0" [@fadeIn]>
+        <mat-card class="empty-card">
+          <mat-card-content>
+            <div class="empty-icon">
+              <mat-icon>link_off</mat-icon>
+            </div>
+            <h3>{{ userLinks().length === 0 ? 'No links created yet' : 'No links found' }}</h3>
+            <p>
+              {{
+                userLinks().length === 0
+                  ? "You haven't created any links yet. Click the + button to add your first link!"
+                  : 'Try adjusting your search or filter criteria.'
+              }}
+            </p>
+            <button
+              mat-raised-button
+              color="primary"
+              *ngIf="userLinks().length === 0"
+              (click)="openLinkDialog()"
+            >
+              <mat-icon>add</mat-icon>
+              Create Your First Link
+            </button>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading" [@fadeIn]>
+      <mat-card class="loading-card">
+        <mat-card-content>
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Loading your links...</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fab-container">
+      <button mat-fab color="primary" (click)="openLinkDialog()">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit Link Modal -->
+<div class="modal" *ngIf="showAddLinkModal || showEditLinkModal" (click)="closeModal($event)">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ showEditLinkModal ? 'Edit Link' : 'Add New Link' }}</h3>
+      <button class="btn-close" (click)="closeModal()">&times;</button>
+    </div>
+
+    <form class="modal-form" (ngSubmit)="saveLinkData()" #linkForm="ngForm">
+      <div class="form-group">
+        <label for="linkTitle">Title *</label>
+        <input
+          type="text"
+          id="linkTitle"
+          [(ngModel)]="linkData.title"
+          name="title"
+          required
+          class="form-control"
+          placeholder="e.g., My Instagram Profile"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="linkUrl">URL *</label>
+        <input
+          type="url"
+          id="linkUrl"
+          [(ngModel)]="linkData.url"
+          name="url"
+          required
+          class="form-control"
+          placeholder="https://instagram.com/username"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="linkDescription">Description</label>
+        <textarea
+          id="linkDescription"
+          [(ngModel)]="linkData.description"
+          name="description"
+          class="form-control"
+          placeholder="Optional description"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="linkPlatform">Platform</label>
+        <select
+          id="linkPlatform"
+          [(ngModel)]="linkData.platform"
+          name="platform"
+          class="form-control"
+        >
+          <option value="">Select Platform</option>
+          <option value="Instagram">Instagram</option>
+          <option value="Twitter">Twitter</option>
+          <option value="YouTube">YouTube</option>
+          <option value="TikTok">TikTok</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="Facebook">Facebook</option>
+          <option value="Website">Website</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="linkData.isFeatured" name="featured" />
+          <span class="checkmark"></span>
+          Feature this link
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="linkForm.invalid || isSaving">
+          <span *ngIf="isSaving" class="spinner small"></span>
+          {{ isSaving ? 'Saving...' : showEditLinkModal ? 'Update Link' : 'Add Link' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,68 @@
+<div class="profile-page" *ngIf="userProfile()">
+  <div class="profile-container">
+    <!-- Profile Header -->
+    <header class="profile-header">
+      <div class="profile-image">
+        <img
+          [src]="userProfile()?.profileImage || 'assets/default-avatar.png'"
+          [alt]="userProfile()?.displayName"
+        />
+      </div>
+      <div class="profile-info">
+        <h1>{{ userProfile()?.displayName }}</h1>
+        <p class="username">@{{ userProfile()?.username }}</p>
+        <p class="bio" *ngIf="userProfile()?.bio">{{ userProfile()?.bio }}</p>
+      </div>
+    </header>
+
+    <!-- Links Collection -->
+    <section class="links-section">
+      <h2>Links</h2>
+      <div class="links-grid">
+        <a
+          *ngFor="let link of publicLinks(); trackBy: trackByLinkId"
+          [href]="link.url"
+          target="_blank"
+          class="link-card"
+          (click)="trackLinkClick(link.id)"
+        >
+          <div class="link-content">
+            <div class="link-header">
+              <h3>{{ link.title }}</h3>
+              <span class="featured-badge" *ngIf="link.isFeatured">⭐</span>
+            </div>
+            <p class="link-description" *ngIf="link.description">
+              {{ link.description }}
+            </p>
+            <div class="link-meta">
+              <span class="platform-badge" *ngIf="link.platform">{{ link.platform }}</span>
+              <span class="external-icon">↗</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- No Links State -->
+      <div class="empty-links" *ngIf="publicLinks.length === 0 && !isLoading">
+        <div class="empty-icon">🔗</div>
+        <p>No public links available</p>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Loading profile...</p>
+    </div>
+  </div>
+</div>
+
+<!-- User Not Found -->
+<div class="error-state" *ngIf="!userProfile && !isLoading && hasError">
+  <div class="error-container">
+    <div class="error-icon">👤</div>
+    <h2>User Not Found</h2>
+    <p>The profile you're looking for doesn't exist or has been removed.</p>
+    <a href="/" class="btn btn-primary">Go Home</a>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+// Central SCSS Variables File
+// This file contains all shared variables used across the application
+
+// Brand Colors
+$primary-color: #ff3b7d;
+$secondary-color: #ff6b9d;
+$accent-color: #ffffff;
+
+// Text Colors  
+$text-color: #333333;
+$text-light: #6c757d;
+$text-muted: #9ca3af;
+
+// Background Colors
+$background-light: #f8f9fa;
+$background-white: #ffffff;
+$background-gray: #f9fafb;
+
+// Border Colors
+$border-color: #e1e5e9;
+$border-light: #d1d5db;
+$border-muted: #9ca3af;
+
+// Status Colors
+$error-color: #dc3545;
+$success-color: #28a745;
+$warning-color: #ffc107;
+$info-color: #17a2b8;
+
+// Layout & Spacing
+$container-max-width: 1200px;
+$border-radius: 8px;
+$border-radius-lg: 12px;
+$border-radius-xl: 20px;
+
+// Shadow Definitions
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+$shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.1);
+
+// Transitions
+$transition-fast: 0.2s ease;
+$transition-normal: 0.25s ease;
+$transition-slow: 0.3s ease;
+
+// Z-Index Scale
+$z-header: 100;
+$z-modal: 1000;
+$z-tooltip: 1100;

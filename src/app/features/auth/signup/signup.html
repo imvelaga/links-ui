@@ -1,0 +1,206 @@
+<div class="signup-container">
+  <div class="signup-card">
+    <div class="logo-section">
+      <img src="assets/logo.svg" alt="AllMyLinks" class="logo" />
+      <h1>Join AllMyLinks</h1>
+      <p>Create your profile in seconds, 100% free!</p>
+    </div>
+
+    <form class="signup-form" (ngSubmit)="onSignup()" #signupForm="ngForm">
+      <!-- Social Signup Buttons -->
+      <div class="social-signup">
+        <button type="button" class="btn btn-social btn-twitter">
+          <i class="icon-twitter"></i>
+          Twitter
+        </button>
+        <button type="button" class="btn btn-social btn-google">
+          <i class="icon-google"></i>
+          Google
+        </button>
+      </div>
+
+      <div class="divider">
+        <span>or</span>
+      </div>
+
+      <!-- Display Name Input -->
+      <div class="form-group">
+        <label for="displayName">Display Name</label>
+        <input
+          type="text"
+          id="displayName"
+          name="displayName"
+          [(ngModel)]="signupData.displayName"
+          required
+          minlength="2"
+          class="form-control"
+          placeholder="Enter your display name"
+          #displayName="ngModel"
+        />
+        <div
+          class="error-message"
+          *ngIf="displayName.invalid && (displayName.dirty || displayName.touched)"
+        >
+          <span *ngIf="displayName.errors?.['required']">Display name is required</span>
+          <span *ngIf="displayName.errors?.['minlength']">Name must be at least 2 characters</span>
+        </div>
+      </div>
+
+      <!-- Email Input -->
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="signupData.email"
+          required
+          email
+          class="form-control"
+          placeholder="Enter your email"
+          #email="ngModel"
+        />
+        <div class="error-message" *ngIf="email.invalid && (email.dirty || email.touched)">
+          <span *ngIf="email.errors?.['required']">Email is required</span>
+          <span *ngIf="email.errors?.['email']">Please enter a valid email</span>
+        </div>
+      </div>
+
+      <!-- Username Input -->
+      <div class="form-group">
+        <label for="username">Username</label>
+        <div class="username-input">
+          <span class="username-prefix">allmylinks.com/</span>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            [(ngModel)]="signupData.username"
+            (ngModelChange)="onUsernameChange()"
+            required
+            minlength="3"
+            pattern="^[a-zA-Z0-9_-]+$"
+            class="form-control username-field"
+            placeholder="your-username"
+            #username="ngModel"
+          />
+        </div>
+        <div class="username-status" *ngIf="signupData.username.length >= 3">
+          <span *ngIf="usernameChecking" class="checking">Checking availability...</span>
+          <span *ngIf="!usernameChecking && usernameAvailable" class="available"
+            >✓ Username is available</span
+          >
+          <span *ngIf="!usernameChecking && !usernameAvailable" class="unavailable"
+            >✗ Username is not available</span
+          >
+        </div>
+        <div class="error-message" *ngIf="username.invalid && (username.dirty || username.touched)">
+          <span *ngIf="username.errors?.['required']">Username is required</span>
+          <span *ngIf="username.errors?.['minlength']">Username must be at least 3 characters</span>
+          <span *ngIf="username.errors?.['pattern']"
+            >Username can only contain letters, numbers, - and _</span
+          >
+        </div>
+      </div>
+
+      <!-- Bio Input -->
+      <div class="form-group">
+        <label for="bio">Bio (Optional)</label>
+        <textarea
+          id="bio"
+          name="bio"
+          [(ngModel)]="signupData.bio"
+          class="form-control"
+          placeholder="Tell others about yourself..."
+          maxlength="160"
+          rows="3"
+          #bio="ngModel"
+        ></textarea>
+        <div class="character-count">{{ signupData.bio.length }}/160 characters</div>
+      </div>
+
+      <!-- Password Input -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-input">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            name="password"
+            [(ngModel)]="signupData.password"
+            required
+            minlength="8"
+            class="form-control"
+            placeholder="Choose a strong password"
+            #password="ngModel"
+          />
+          <button type="button" class="toggle-password" (click)="togglePassword()">
+            {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+          </button>
+        </div>
+        <div class="password-strength">
+          <div class="strength-bar">
+            <div class="strength-fill" [class]="getPasswordStrengthClass()"></div>
+          </div>
+          <span class="strength-text">{{ getPasswordStrengthText() }}</span>
+        </div>
+        <div class="error-message" *ngIf="password.invalid && (password.dirty || password.touched)">
+          <span *ngIf="password.errors?.['required']">Password is required</span>
+          <span *ngIf="password.errors?.['minlength']">Password must be at least 8 characters</span>
+        </div>
+      </div>
+
+      <!-- Terms Agreement -->
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            [(ngModel)]="agreedToTerms"
+            name="agreedToTerms"
+            required
+            #terms="ngModel"
+          />
+          <span class="checkmark"></span>
+          I agree to the
+          <a href="#" class="terms-link">Terms of Service</a>
+          and
+          <a href="#" class="terms-link">Privacy Policy</a>
+        </label>
+        <div class="error-message" *ngIf="terms.invalid && (terms.dirty || terms.touched)">
+          You must agree to the terms and conditions
+        </div>
+      </div>
+
+      <!-- Newsletter Subscription -->
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="subscribeNewsletter" name="subscribeNewsletter" />
+          <span class="checkmark"></span>
+          Send me updates and tips about AllMyLinks
+        </label>
+      </div>
+
+      <!-- Signup Button -->
+      <button
+        type="submit"
+        class="btn btn-primary btn-full"
+        [disabled]="signupForm.invalid || isLoading"
+      >
+        <span *ngIf="isLoading" class="spinner"></span>
+        {{ isLoading ? 'Creating Account...' : 'Create Account' }}
+      </button>
+
+      <!-- Error Message -->
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+    </form>
+
+    <div class="form-footer">
+      <p class="login-text">
+        Already have an account?
+        <a href="#" (click)="navigateToLogin()" class="login-link">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>

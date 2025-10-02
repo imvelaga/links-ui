@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" fill="none">
+  <rect x="10" y="10" width="40" height="40" rx="8" fill="#ff3b7d"/>
+  <text x="60" y="30" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#333">AllMyLinks</text>
+  <text x="60" y="45" font-family="Inter, sans-serif" font-size="10" fill="#666">Never change your bio link again</text>
+</svg>
